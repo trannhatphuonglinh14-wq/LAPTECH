@@ -1,0 +1,23 @@
+name: Deploy PHP to InfinityFree
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Deploy PHP
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: "${{ secrets.FTP_HOST }}"
+          username: "${{ secrets.FTP_USERNAME }}"
+          password: "${{ secrets.FTP_PASSWORD }}"
+          protocol: ftps
+          port: 21
+          security: strict
+          local-dir: ./
+          server-dir: "${{ secrets.FTP_SERVER_DIR }}"
