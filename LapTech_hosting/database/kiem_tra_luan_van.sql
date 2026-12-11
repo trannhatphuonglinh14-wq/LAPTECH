@@ -1,0 +1,29 @@
+-- Chỉ kiểm tra: KHÔNG DROP TABLE, KHÔNG INSERT/UPDATE/DELETE.
+-- Có thể chạy trong phpMyAdmin > SQL sau khi cài database.
+USE laptop_store_demo;
+
+SELECT TABLE_NAME AS TenBang
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = DATABASE()
+  AND TABLE_NAME IN (
+      'VAI_TRO', 'TAI_KHOAN', 'DIA_CHI_TAI_KHOAN', 'DANH_MUC', 'SAN_PHAM',
+      'QUY_CACH_SAN_PHAM', 'GIO_HANG', 'CHI_TIET_GIO_HANG', 'KHUYEN_MAI',
+      'SAN_PHAM_KHUYEN_MAI', 'DON_HANG', 'CHI_TIET_DON_HANG', 'DANH_GIA'
+  )
+ORDER BY TABLE_NAME;
+
+SELECT vt.TenVaiTro, COUNT(tk.MaTaiKhoan) AS SoTaiKhoan
+FROM VAI_TRO vt
+LEFT JOIN TAI_KHOAN tk ON tk.MaVaiTro = vt.MaVaiTro
+GROUP BY vt.MaVaiTro, vt.TenVaiTro
+ORDER BY vt.MaVaiTro;
+
+SELECT 'San pham' AS Nhom, COUNT(*) AS SoLuong FROM SAN_PHAM
+UNION ALL
+SELECT 'Quy cach', COUNT(*) FROM QUY_CACH_SAN_PHAM
+UNION ALL
+SELECT 'Khuyen mai', COUNT(*) FROM KHUYEN_MAI
+UNION ALL
+SELECT 'Don hang', COUNT(*) FROM DON_HANG
+UNION ALL
+SELECT 'Danh gia', COUNT(*) FROM DANH_GIA;

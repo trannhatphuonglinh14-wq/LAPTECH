@@ -1,0 +1,244 @@
+{
+  "verified_date": "2026-12-01",
+  "project": "LAPTECH",
+  "source_archive": "LapTech_hosting(4).zip",
+  "scope": "Xác nhận đơn thủ công, trừ/hoàn tồn kho, hủy/hoàn toàn bộ đơn và migration dữ liệu cũ.",
+  "environment": {
+    "php": "8.4.28 CLI",
+    "database": "11.8.9-MariaDB-0+deb13u1 from Debian",
+    "storage_engine": "InnoDB",
+    "pdo_driver": "pdo_mysql",
+    "php_extensions_relevant": [
+      "PDO",
+      "pdo_mysql",
+      "mbstring",
+      "iconv",
+      "pcntl"
+    ],
+    "database_test_mode": "Real database; random isolated schemas; automatically dropped after tests.",
+    "concurrency_test_mode": "Separate PHP processes with independent PDO connections, synchronized start.",
+    "mysql_server_variant_executed": false,
+    "note": "Đã chạy trên MariaDB thực. Chưa chạy nhánh cú pháp DROP CHECK trên máy chủ Oracle MySQL."
+  },
+  "new_order_workflow": {
+    "script": "tests/tests_order_workflow.php",
+    "status": "passed",
+    "assertions": 51,
+    "verified_behaviors": [
+      "Đơn chờ không làm giảm tồn; admin xác nhận trừ đúng một lần.",
+      "Thiếu hàng ở một quy cách rollback mọi thay đổi của đơn.",
+      "Hoàn thành không trừ thêm; hủy đơn chờ không cộng kho.",
+      "Hủy đơn đã xác nhận và hoàn đơn đã hoàn thành trả tồn đúng một lần.",
+      "Kiểm tra quyền tài khoản, token khách vãng lai và yêu cầu lặp.",
+      "Không xác nhận hàng bị ẩn; vẫn hoàn tồn cho quy cách đã ẩn.",
+      "Chặn trạng thái không hợp lệ, lý do rỗng/quá 500 ký tự, tràn số tồn kho.",
+      "Hai admin xác nhận đồng thời chỉ trừ một lần.",
+      "Hai đơn tranh sản phẩm cuối chỉ một đơn được xác nhận.",
+      "Khách hủy đồng thời admin xác nhận không làm lệch tồn.",
+      "Khách và admin hoàn đồng thời chỉ cộng tồn một lần."
+    ]
+  },
+  "legacy_migration": {
+    "script": "tests/tests_order_migration.php",
+    "status": "passed",
+    "assertions": 15,
+    "fixture": "tests/fixtures/legacy_order_schema.sql",
+    "fixture_origin": "Schema-only extraction from the uploaded LapTech_hosting(4).zip; excludes DROP DATABASE, USE and demo inserts.",
+    "verified_behaviors": [
+      "Giải phóng đúng tồn từng bị đơn chờ cũ trừ; giữ tồn của đơn xác nhận/hoàn thành.",
+      "Gán DaTruKho theo trạng thái cũ và bảo toàn đơn/chi tiết.",
+      "Chạy lại migration không tăng tồn lần nữa, kể cả sau thao tác mới.",
+      "Đơn cũ sau migration xác nhận/hủy/hoàn theo luồng mới.",
+      "Lỗi tràn INT rollback toàn bộ và giữ sentinel NULL.",
+      "Sửa dữ liệu lỗi rồi chạy lại hoàn tất đúng một lần."
+    ]
+  },
+  "existing_regressions": [
+    {
+      "script": "tests/smoke_functions.php",
+      "status": "passed",
+      "assertions": 19
+    },
+    {
+      "script": "tests/tests_product_filter.php",
+      "status": "passed",
+      "assertions": 37
+    },
+    {
+      "script": "tests/tests_catalog_browse.php",
+      "status": "passed",
+      "assertions": 20
+    },
+    {
+      "script": "tests/tests_category_menu.php",
+      "status": "passed",
+      "assertions": 10
+    },
+    {
+      "script": "tests/tests_price_scopes.php",
+      "status": "passed",
+      "assertions": 34
+    },
+    {
+      "script": "tests/smoke_cart_guest.js",
+      "status": "passed",
+      "assertions": 7
+    },
+    {
+      "script": "tests/tests_filter_ui.js",
+      "status": "passed",
+      "assertions": 7
+    }
+  ],
+  "known_original_search_test_mismatches": {
+    "classification": "Pre-existing mismatches verified against the original uploaded ZIP; not introduced by this order change.",
+    "source_and_test_files_changed": false,
+    "runs": [
+      {
+        "script": "tests/tests_search.php",
+        "original_exit_code": 1,
+        "updated_exit_code": 1,
+        "tests": 42,
+        "assertions": 1500,
+        "failures": 1,
+        "failing_test": "Search stays name-only and does not silently use category or description",
+        "expected": [],
+        "actual_summary": "Logitech G102 Lightsync is matched through TenDanhMuc=Chuột.",
+        "reason": "Test expects name-only search while the supplied search.php also searches category names."
+      },
+      {
+        "script": "tests/tests_search_upgrade.php",
+        "original_exit_code": 255,
+        "updated_exit_code": 255,
+        "passed_assertions_before_abort": 3,
+        "first_failed_assertion_number": 4,
+        "failing_test": "Short adjacent swap: phmi -> phim",
+        "expected": {
+          "kind": "fuzzy",
+          "distance": 2
+        },
+        "actual": null,
+        "reason": "Test expects a short-token transposition rule absent from the supplied search.php; remaining assertions did not execute."
+      }
+    ],
+    "unchanged_sha256": {
+      "includes/search.php": "8e366da8e8831bc4b49c6d63c5d30df1c05758b6603985775ffb9e5fb213a3c3",
+      "tests/tests_search.php": "764746054f1643d46f311071735a14b77ced3780b4be972983731e14ff0978a0",
+      "tests/tests_search_upgrade.php": "85b18b53aa3fad86dbd55cad8e42c1ee1e976e80ed040b809593f4f80f4ccb90"
+    }
+  },
+  "portable_commands": {
+    "working_directory": "Project root LapTech_hosting",
+    "prerequisites": [
+      "PHP CLI 8+ with PDO MySQL",
+      "Running MySQL/MariaDB server",
+      "Test account allowed CREATE/DROP DATABASE and CREATE ROUTINE",
+      "PHP proc_open available for concurrency tests",
+      "Node.js for JavaScript smoke tests"
+    ],
+    "optional_environment": {
+      "LAPTECH_TEST_DSN": "mysql:host=127.0.0.1;port=3306;charset=utf8mb4",
+      "LAPTECH_TEST_USER": "root",
+      "LAPTECH_TEST_PASSWORD": "Set to the password of the local test database account."
+    },
+    "order_and_migration": [
+      "php tests/tests_order_workflow.php",
+      "php tests/tests_order_migration.php"
+    ],
+    "passing_regressions": [
+      "php tests/smoke_functions.php",
+      "php tests/tests_product_filter.php",
+      "php tests/tests_catalog_browse.php",
+      "php tests/tests_category_menu.php",
+      "php tests/tests_price_scopes.php",
+      "node tests/smoke_cart_guest.js",
+      "node tests/tests_filter_ui.js"
+    ],
+    "original_search_mismatch_reproduction": [
+      "php tests/tests_search.php",
+      "php tests/tests_search_upgrade.php"
+    ],
+    "safety": "The new tests generate their own laptech_test_* schemas and remove them in finally; they do not import or reset laptop_store_demo."
+  },
+  "http_browser_validation": {
+    "status": "passed",
+    "assertions": 62,
+    "checks": [
+      "HTTP login 0900000001",
+      "HTTP login 0900000002",
+      "Select account cart 0900000002",
+      "HTTP login 0900000003",
+      "Select account cart 0900000003",
+      "Checkout form renders nonce",
+      "Checkout POST redirects to success",
+      "Success provides order management link",
+      "Guest pending order leaves inventory unchanged",
+      "Same checkout nonce replay creates no duplicate order",
+      "Revisiting receipt does not clear a new guest cart",
+      "Guest order ID alone reveals no details",
+      "Wrong guest token denied",
+      "Guest private link shows cancellation form",
+      "Guest private link sets referrer policy",
+      "Guest cancellation without token cannot change stock/order",
+      "Cancel pending guest order does not inflate inventory",
+      "Repeat pending cancellation does not alter inventory",
+      "Checkout form renders nonce",
+      "Checkout POST redirects to success",
+      "Success provides order management link",
+      "Admin confirmation deducts requested inventory",
+      "Repeat admin confirmation does not deduct twice",
+      "Guest cancels confirmed order and receives stock back",
+      "Admin cannot reopen cancelled order",
+      "Customer adds item to MySQL cart",
+      "Checkout form renders nonce",
+      "Checkout POST redirects to success",
+      "Success provides order management link",
+      "Account checkout also leaves stock until confirmation",
+      "Account checkout trusts database cart instead of forged cart JSON",
+      "Account management link uses ownership instead of guest token",
+      "Another account cannot view order",
+      "Another account cannot cancel order with valid own CSRF",
+      "Customer endpoint rejects confirmation action",
+      "Admin cannot use customer mutation endpoint",
+      "Customer mutations reject GET",
+      "Invalid CSRF rejected",
+      "Array-shaped CSRF rejected without PHP error",
+      "Confirm account order deducts exactly database quantity",
+      "Completion does not deduct inventory again",
+      "Completed-order review form opens",
+      "Customer return after completion restores inventory",
+      "Return reason actor and timestamps retained",
+      "Repeated customer return cannot add inventory twice",
+      "Returned order rejects previously opened review form",
+      "Returned customer order has no further action form",
+      "Checkout form renders nonce",
+      "Checkout POST redirects to success",
+      "Success provides order management link",
+      "Insufficient stock leaves pending order and stock unchanged",
+      "Admin sees useful stock shortage message",
+      "Browser checkout reaches success page",
+      "Browser clears exactly the submitted guest cart",
+      "Reloading receipt preserves newly added guest cart",
+      "Browser guest order cancellation button visible",
+      "Customer page has no horizontal page overflow at390px",
+      "Browser cancellation updates status after confirmation",
+      "Browser terminal order hides cancellation button",
+      "Admin browser has explicit manual confirmation button",
+      "Admin browser confirmation deducts pending quantity",
+      "HTTP/browser flows produce no PHP warning or fatal error"
+    ],
+    "php": "8.4.28",
+    "database": "MariaDB 11.8.9",
+    "browser": "Chromium 156.0.8078.108 (headless)",
+    "scope": "isolated local database; HTTP and actual browser interactions",
+    "visual_inspection": "Desktop customer detail, customer detail at 390px, and admin detail screenshots inspected; forms are readable and page width does not overflow."
+  },
+  "php_lint": {
+    "status": "passed",
+    "files_checked": 66
+  },
+  "database_tables": 13,
+  "source_preservation": {
+    "unrelated_search_filter_catalog_configuration": "unchanged from uploaded ZIP"
+  }
+}

@@ -1,0 +1,12 @@
+'use strict';
+const fs = require('fs'), vm = require('vm'), assert = require('node:assert/strict');
+let changed, keydown, submits = 0, focused = false;
+const advanced = {open: true, querySelector: () => ({focus(){focused=true;}})};
+const sort = {addEventListener(name, cb){assert.equal(name,'change');changed=cb;},requestSubmit(){submits++;}};
+const document = {getElementById(id){return id==='catalog-sort-form'?sort:id==='catalog-advanced'?advanced:null;},addEventListener(name, cb){assert.equal(name,'keydown');keydown=cb;}};
+vm.runInNewContext(fs.readFileSync(require('path').join(__dirname,'../js/product-filter.js'),'utf8'),{document});
+changed({target:{name:'other'}});assert.equal(submits,0);
+changed({target:{name:'sort'}});assert.equal(submits,1);
+keydown({key:'Enter'});assert.equal(advanced.open,true);
+keydown({key:'Escape'});assert.equal(advanced.open,false);assert.equal(focused,true);
+console.log('PASS: sort submits, other inputs ignored, Escape closes advanced filter and restores focus.');

@@ -1,0 +1,2 @@
+-- Da thay the du lieu gia lap cu. Dung cap_nhat_hinh_anh_ten_gia.sql de cap nhat CSDL hien co.
+-- Cai moi dung database.sql (CANH BAO: database.sql xoa CSDL cu).

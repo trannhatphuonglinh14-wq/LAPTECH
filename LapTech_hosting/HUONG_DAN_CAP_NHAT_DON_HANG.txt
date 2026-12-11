@@ -1,0 +1,48 @@
+CAP NHAT 04/12/2026: Giu 13 bang, nhap thuong hieu trong SAN_PHAM.ThuongHieu. Xem HUONG_DAN_NHAP_THUONG_HIEU_20261204.txt o thu muc goc. Quy trinh hoan hang moi: khach gui yeu cau (5), Admin xac nhan (4) moi cong kho. Noi dung cu ben duoi la tai lieu tham chieu lich su; uu tien huong dan moi.
+
+LAPTECH — CẬP NHẬT ĐƠN HÀNG 01/12/2026
+
+1. Nếu đang dùng LapTech_hosting(4).zip và cần giữ dữ liệu:
+   - Tạm ngừng đặt/xử lý đơn; sao lưu database và source hiện tại.
+   - Chép source mới; giữ cấu hình riêng includes/config.php và ảnh uploads.
+   - Chọn đúng database trong phpMyAdmin.
+   - Import database/migrate_manual_order_confirmation.sql.
+   - Chỉ mở lại website khi migration chạy xong không lỗi.
+   - KHÔNG import database/database.sql vì file đó xóa và tạo lại database.
+
+2. Nếu cài mới, không có dữ liệu cần giữ:
+   - Import chỉ database/database.sql; schema đã có chức năng mới.
+   - Không cần chạy thêm migration đơn hàng.
+
+3. Quy tắc:
+   - Đặt đơn: Chờ xác nhận, chưa trừ kho.
+   - Admin bấm Xác nhận đơn: kiểm tra đủ hàng toàn bộ đơn rồi mới trừ kho.
+   - Hủy khi còn chờ: tồn không đổi.
+   - Hủy sau xác nhận: cộng lại đúng số hàng đã trừ.
+   - Sau hoàn thành: khách có thể hoàn toàn bộ đơn, cộng lại kho một lần.
+   - Hoàn hàng ghi nhận ngay, không qua hàng đợi admin duyệt hoàn;
+     chưa tích hợp hoàn tiền và chưa hỗ trợ hoàn một phần.
+
+4. Đường dẫn:
+   - Admin: admin/orders.php → Chi tiết.
+   - Khách đăng nhập: Tài khoản → Đơn hàng của tôi → Xem chi tiết.
+   - Khách vãng lai mới: lưu link “Xem và quản lý đơn hàng” sau khi đặt.
+   - Đơn vãng lai cũ chưa có link riêng: admin xử lý trong trang quản trị.
+
+5. Database vẫn 13 bảng; thêm 6 cột trong DON_HANG và trạng thái 4.
+   Migration hoàn tồn của đơn chờ cũ một lần; các đơn đã xác nhận/hoàn thành
+   giữ nguyên tồn đã trừ. Không tự sửa tất cả DaTruKho thành 0.
+   Import cần quyền ALTER, CREATE ROUTINE, ALTER ROUTINE, EXECUTE,
+   SELECT và UPDATE. Đọc thông báo nếu hosting không cấp đủ quyền.
+
+6. Ví dụ kiểm tra: tồn10 → đặt2 vẫn10 → admin xác nhận còn8 → hủy/hoàn về10.
+   Thử lại thao tác không được tăng/giảm thêm.
+
+Hướng dẫn chi tiết, danh sách source và kịch bản kiểm thử:
+docs/HUONG_DAN_DON_HANG_THU_CONG_20261201.md
+
+Môi trường: PHP 8.1+, pdo_mysql, fileinfo; MySQL 8.0.16+ hoặc MariaDB 10.2.1+.
+Tài khoản demo giữ nguyên:
+ADMIN 0900000001 / Admin@123
+Khách thường 0900000002 / Khach@123
+VIP 0900000003 / Vip@123

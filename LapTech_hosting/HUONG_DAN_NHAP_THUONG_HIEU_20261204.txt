@@ -1,0 +1,41 @@
+LAPTECH - NHAP THUONG HIEU THU CONG, GIU 13 BANG (04/12/2026)
+Source goc: LapTech_hosting(5).zip.
+
+1. CAI DAT / NANG CAP
+- Sao luu database va source cu. Dung website trong luc chuyen database.
+- Giai nen ZIP vao C:\wamp64\www\LapTech_hosting. Thay the source, khong tron cac file cu; giu config rieng va anh uploads cua ban.
+- Kiem tra includes/config.php (mac dinh laptop_store_demo, root, mat khau rong).
+- Neu database da co 13 bang, SAN_PHAM.ThuongHieu va cac cot DON_HANG cua luong moi: KHONG can import SQL.
+- Neu database da co bang thuong_hieu / san_pham.MaThuongHieu tu ban 14 bang: sao luu, chon dung database trong phpMyAdmin, import database/migrate_back_to_13_tables.sql. File giu san pham, don hang, ton kho; ten hang da gan san pham van nam trong SAN_PHAM.ThuongHieu. Ten hang chi co trong bang cu va chua gan san pham khong the ton tai doc lap trong mo hinh 13 bang; xem lai ban sao luu va nhap khi tao san pham.
+- Neu chua co luong xac nhan/huy/yeu cau hoan hang (thieu DaTruKho, NgayYeuCauHoan ...), chay database/migrate_manual_order_confirmation.sql tren dung DB.
+- Neu schema cu thieu cot loc ThuongHieu/NhuCau/NhomDanhMuc/CPU/RAMGB/OCungGB, kiem tra va chay migration bo loc tuong ung theo tai lieu cu. Khong chay migration loc neu da co du cot.
+- KHONG import database/database.sql tren DB co du lieu can giu: file do DROP/CREATE database de cai moi.
+- Mo http://localhost/LapTech_hosting/ (WAMP), Ctrl+F5.
+
+2. HOAT DONG
+Admin > San pham & quy cach > Them/sua san pham: chon danh muc, nhap ten thuong hieu bang tay.
+PHP rut gon khoang trang va so sanh ten khong phan biet hoa/thuong tren toan bo SAN_PHAM, gom ca san pham an. Neu nhieu cach viet cu, dung cach viet cua san pham co MaSanPham nho nhat. Khong tu sua loi chinh ta, khong tu doi ten hang moi thanh chu hoa; luu theo cach viet dau tien sau khi lam sach.
+Vi du da co MSI, nhap ' msi ' se luu 'MSI'. Chua co Framework, nhap 'Framework' thi luu 'Framework' trong SAN_PHAM.ThuongHieu. Lan sau nhap 'framework' se dung lai 'Framework'. Khong sua hang loat cac ban ghi cu.
+Ten hang bat buoc, toi da 100 ky tu Unicode. Tu choi du lieu sai kieu, ten rong, chi co ky hieu, ky tu dieu khien. Transaction ghi san pham va quy cach ban dau; loi thi rollback.
+Danh muc > Chi tiet chi liet ke cac hang tu SAN_PHAM, gom ca san pham an; khong co nut them/xoa hang rieng.
+Trang chu/menu va bo loc lay hang tu san pham hien thi trong danh muc hien thi, khong phu thuoc bang rieng. Hang moi hien sau khi luu va tai lai trang. Neu hang chi co san pham an, khong hien ben khach. Hang phu kien hien o dong loai tuong ung khi chon Chuot/Ban phim/Tai nghe.
+Neu xoa/doi hang cua tat ca san pham thuoc mot hang, hang cu khong con du lieu doc lap trong mo hinh nay.
+
+3. KIEM TRA
+- Them MSI hoac Framework cho Laptop; kiem tra menu Danh muc > Laptop, dong thuong hieu tren trang chu.
+- Them 'msi' sau khi da co 'MSI'; vao phpMyAdmin kiem tra SAN_PHAM.ThuongHieu. Khong co hai nut khac nhau chi vi chu hoa/thuong.
+- Them thuong hieu moi vao Chuot/Ban phim/Tai nghe; chon dung loai va bam ten hang de loc san pham.
+- Chay database/kiem_tra_san_pham_13_bang.sql (mac dinh laptop_store_demo; sua USE neu da doi ten DB). Chi doc, khong ghi du lieu.
+- Kiem tra lai dat hang, xac nhan don, yeu cau hoan va xac nhan hoan hang.
+
+4. FILE THAY DOI
+admin/product_form.php (o nhap tay), admin/categories.php, admin/category_detail.php
+includes/brand_repository.php (lam sach, doi chieu ten, tong hop hang), includes/product_repository.php (luu transaction)
+includes/product_filter.php (chu thich nguon danh sach hang); giu logic menu/bo loc, dung du lieu tu SAN_PHAM.
+SQL cai moi va demo da bo bang thuong_hieu; bo admin/brand_action.php va migration tao bang 14.
+
+5. KIEM THU
+71 file PHP: syntax OK. 40 kiem tra PDO mo phong: pass (gom giao dich, chuan hoa, menu, bo loc va luong don).
+37 bo loc, 10 menu, 20 loc nhanh, 34 gia/thuong hieu theo loai, 9 trang thai hoan: pass. Smoke functions, JS gio khach, JS UI filter: pass.
+Hai bo test tim kiem cu van fail nhu source goc: ky vong name-only va short adjacent swap phmi -> phim. Khong thay doi includes/search.php.
+Moi truong kiem thu khong co PDO MySQL, chua chay MySQL/WAMP that hoac migration tren database nguoi dung. Kiem thu mo phong khong thay the integration test.

@@ -1,0 +1,32 @@
+LAPTECH - FIX LUU SAN PHAM ADMIN (04/12/2026)
+Base: LapTech_13Bang_NhapThuongHieu_ChuanHoa_20261204.zip
+
+1. CAI DAT
+- Sao luu source va database. Khong chay database/database.sql tren DB dang su dung (file do DROP DATABASE).
+- Chep de 4 file code trong ban patch vao dung duong dan, hoac giai nen full source vao C:\wamp64\www\LapTech_hosting.
+- Neu thay full source, giu lai anh images/uploads va thong tin ket noi rieng; KHONG chep de config.php cu nguyen file vi ban moi co DB_PORT va ham db_new_connection().
+- Mo includes/config.php moi; kiem tra DB_HOST=127.0.0.1, DB_PORT=3306, DB_NAME=laptop_store_demo, DB_USER=root, DB_PASS theo may cua ban.
+- Cong 3306 duoc chon theo anh phpMyAdmin truoc do. Neu phpMyAdmin dang dung server khac, doi DB_PORT cho dung (khong tu dong doi server).
+- Database dung 13 bang va du cot: khong can import SQL. Neu con MaThuongHieu cua ban 14 bang, sao luu va dung migration da co database/migrate_back_to_13_tables.sql sau khi kiem tra dung DB.
+- Truy cap http://localhost/LapTech_hosting/admin/products.php, Ctrl+F5 va dang nhap Admin.
+
+2. THU LAI
+- Them san pham moi, vi du Laptop Test DB 04-12, thuong hieu MSI, gia 15990000, ton 5, quy cach Ban tieu chuan. Nhap cac truong bat buoc.
+- Sau khi luu, trang San pham & quy cach tu hien khoi Kiem tra database - san pham #ID, ten, thuong hieu, quy cach, gia va ton. Danh sach ve Tat ca danh muc.
+- Chi hien thong bao da xac minh khi COMMIT thanh cong va ket noi PDO moi doc duoc san pham va quy cach. Neu da COMMIT nhung doc lai that bai, hien canh bao va ID; khong tu chen lai. Kiem tra ID truoc khi thu them lai.
+- Chep SQL tu khoi Kiem tra database vao phpMyAdmin. Cac lenh USE/SELECT chi chon va doc du lieu. Doi chieu Database, hostname, port, version, server_id giua 2 noi.
+- Voi moi san pham da co, nut Kiem tra DB cho phep tra cuu lai theo dung MaSanPham.
+- Neu phpMyAdmin khong tim thay ID nhung Admin doc duoc, kiem tra chinh xac server MySQL/MariaDB cua phpMyAdmin va DB_PORT/DB_NAME trong config; khong import lai CSDL hoac chen tay du lieu.
+- Neu form bao loi, chup thong bao loi cu the (SQLSTATE, ma loi MySQL, ten cot thieu...) de xu ly tiep.
+
+3. PHAM VI SUA
+includes/config.php: khai bao cong ro rang; dung cung DSN cho toan website, ket noi doc lai moi khong persistent.
+includes/product_repository.php: kiem tra schema InnoDB va cot can thiet, giu transaction INSERT SAN_PHAM + INSERT QUY_CACH_SAN_PHAM, xac minh tren ket noi moi, tao SQL tra cuu theo ID.
+admin/product_form.php: bao loi DB chi tiet, xac minh sau commit, redirect 303 tuong doi ve dung thu muc source.
+admin/products.php: thong tin ket noi, khoi doc lai ban ghi, SQL tra cuu va nut Kiem tra DB.
+Giu chuan hoa thuong hieu, bo loc, tim kiem, gio hang, quy trinh xac nhan don/hoan hang, 13 bang. Khong co DDL/DML nang cap trong patch.
+
+4. KIEM THU
+72 file PHP syntax OK. 52 ca PDO mo phong (40 cu + 12 moi), 37 bo loc, 10 menu, 20 loc nhanh, 34 gia/hang, 9 trang thai hoan; smoke PHP va 2 test JS: pass.
+Chua co PDO MySQL trong moi truong kiem thu, khong xac dinh duoc nguyen nhan tren may nguoi dung. Cong DB khong khai bao ro la rui ro da duoc sua, khong phai nguyen nhan da chung minh. Hai bo test tim kiem cu co ky vong khac source goc, khong sua tim kiem trong ban nay.
+Test tuy chon tren WAMP CLI: php tests/tests_product_persistence_mysql.php. Can PDO MySQL va quyen tao/xoa DB test. Script tao DB rieng laptech_test_products_<random>, chi nap DDL tao 13 bang, thu ghi va doc lai qua 2 ket noi, xoa DB test trong finally; khong dong vao laptop_store_demo. Chua chay test nay tren MySQL that.

@@ -1,0 +1,116 @@
+LAPTECH — ĐỐI CHIẾU SOURCE VÀ LUẬN VĂN
+Ngày: 30/11/2026
+
+1. PHẠM VI
+Source gốc: LapTech_DoAnChuyenNganh_HoanThien_20261125(2).zip
+SHA-256: 886a7db39af1af8ecacae31efa9ecebb5b3d27aa52183794e5efcdc5db3cafeb
+73 tệp, 49 tệp PHP, 13 bảng; bản nâng cấp giữ toàn bộ tệp gốc.
+Luận văn: LUANVAN_LAPTECH_DONG_NHAT_SOURCE_13_BANG_20261130.docx
+SHA-256: cb618015d3653d532288e61ecabdfa635d7e7349c5b2d32777c4fbe32c52f0f3
+Đối chiếu tĩnh có giới hạn, không phải nghiệm thu mọi nghiệp vụ.
+Các đường dẫn bên dưới là tệp trong thư mục LapTech_hosting.
+
+2. KẾT LUẬN
+Source mới phù hợp nền tảng 13 bảng và các nhóm chức năng chính
+được mô tả trong luận văn. Không kết luận đồng nhất tuyệt đối.
+Đã có giỏ tài khoản, lựa chọn gộp giỏ, khuyến mãi, đánh giá, khách/VIP.
+Nhận xét thiếu các module này ở source 50 tệp/11 bảng trước đó không
+áp dụng cho source mới đang bàn giao.
+
+3. CÁC NHÓM ĐÃ ĐỐI CHIẾU PHÙ HỢP
+
+Nền tảng và CSDL
+PHP thuần/PDO MySQL, 13 bảng gồm địa chỉ, giỏ, chi tiết giỏ; phù hợp Phụ lục D ghi bộ ngày 25/11 có 73 tệp.
+Căn cứ: database/database.sql:10–240; Luận văn 3.1.1–3.1.4 và Phụ lục D, đoạn 520
+
+OTP demo, tài khoản tùy chọn và COD
+OTP 6 chữ số, hạn 300 giây, tối đa 5 lần; OTP_DEMO_MODE=true. Checkout không bắt đăng nhập, gán MaTaiKhoan=NULL cho khách vãng lai.
+Căn cứ: includes/config.php:23–26; includes/functions.php:189–245; pages/checkout.php:7–11,48–53,80–84; Luận văn 2.3.1.5–2.3.1.7; Phụ lục D
+
+Giỏ riêng theo tài khoản và lựa chọn gộp
+Giỏ khách lưu laptop_store_cart_v1. Giỏ tài khoản đọc/ghi MySQL qua ID session. Login chuyển tới cart_choice. Có gộp cộng số lượng; Không giữ giỏ tài khoản và giữ riêng giỏ khách. Chỉ xóa localStorage sau gộp thành công; khi khách không có giỏ tự dùng giỏ đã lưu.
+Căn cứ: js/cart.js:3–34,76–146; auth/login.php:34–42; auth/cart_choice.php:48–61,95–147; api/account_cart.php:17–21,51–95; includes/cart_repository.php:170–326; Luận văn 2.3.1.3–2.3.1.4; 3.2.4; Hình 2-10
+
+Giao dịch giỏ/đơn và thứ tự khóa
+Checkout tài khoản khóa giỏ, đọc dòng MySQL; khách gộp mã quy cách trùng và kiểm tra số lượng; usort theo variantId trước FOR UPDATE. Giỏ tài khoản được xóa trong cùng transaction tạo đơn. Khoảng trống thứ tự khóa của source cũ đã được xử lý ở bản này.
+Căn cứ: pages/checkout.php:86–126,141–155,252–262; Luận văn 3.2.5.1 Giao dịch tạo đơn hàng; Phụ lục D
+
+Gửi, duyệt và tính điểm đánh giá
+Chỉ chủ đơn hoàn thành được gửi, mỗi dòng đơn một đánh giá, sao 1–5; gửi trạng thái chờ duyệt. Admin có duyệt/ẩn. Trang sản phẩm hiển thị đánh giá duyệt và điểm trung bình.
+Căn cứ: pages/review.php:12–65; admin/review_action.php:7–39; pages/product.php:57–78,146–169; Luận văn UC06 Đánh giá sản phẩm và UC12 Quản lý đánh giá
+
+Quản lý và áp dụng khuyến mãi
+Có màn hình danh sách, tạo/sửa, bật/tắt/xóa hoặc ẩn khi có lịch sử; gắn sản phẩm; giới hạn phần trăm <=100 và ngày kết thúc sau ngày bắt đầu. best_promotion tính ưu đãi theo đối tượng.
+Căn cứ: admin/promotions.php; admin/promotion_form.php:47–125; admin/promotion_action.php:7–44; includes/functions.php:299–328; database/database.sql:131–149; Luận văn 2.3.1.13 và UC10 Quản lý khuyến mãi
+
+Khách hàng, VIP và session hiện hành
+Có vip/regular/block/unblock cho tài khoản khách; không cho tác động Admin. current_user đọc lại TrangThai và role mỗi request, xóa phiên nếu tài khoản khóa. Khoảng trống session cũ không áp dụng bản này.
+Căn cứ: admin/customers.php; admin/customer_action.php:7–47; includes/functions.php:35–66; Luận văn 2.3.1.16, UC13 và 3.2.6
+
+4. KHÁC BIỆT CÒN LẠI NGOÀI PHẠM VI NÂNG CẤP TÌM KIẾM
+
+C01 — Bảng 3-28 sai cấu trúc giỏ khách
+Luận văn: 3.2.4 Thiết kế lưu và khôi phục giỏ hàng; Bảng 3-28 ghi items[].quantity và items[].soLuong, thiếu variantId. Đoạn 371 gọi JSON chỉ hai trường là dữ liệu thực tế.
+Thực tế source: Giỏ vãng lai là mảng trực tiếp, khóa định danh variantId và số lượng quantity; còn cache các thuộc tính từ item. Không có soLuong.
+Căn cứ: js/cart.js:11–34,170–184,189–230; Luận văn Bảng 3-28; đoạn 369–371
+Hướng xử lý đề nghị: Dùng [].variantId và [].quantity; nêu các trường cache chỉ dùng hiển thị; gọi ví dụ hai trường là dạng tối thiểu.
+
+C02 — Sáu kiểu TrangThai trong từ điển chưa khớp SQL
+Luận văn: 3.1.4 và Bảng 3-4/5/6/7/9/11 ghi INT cho DANH_MUC, SAN_PHAM, QUY_CACH_SAN_PHAM, KHUYEN_MAI, DON_HANG, DANH_GIA.
+Thực tế source: Cả sáu cột dùng TINYINT; TAI_KHOAN.TrangThai trong luận văn đã ghi đúng.
+Căn cứ: database/database.sql:56,67,84,139,178,226
+Hướng xử lý đề nghị: Sửa sáu dòng thành TINYINT trong từ điển, không cần đổi SQL.
+
+C03 — Chưa bảo đảm quy cách đang bán cuối cùng
+Luận văn: 3.1.5 Ràng buộc dữ liệu và quy tắc nghiệp vụ, Bảng 3-12: mỗi sản phẩm đang bán phải có ít nhất một quy cách đang bán.
+Thực tế source: variant_delete có kiểm lịch sử đơn/giỏ rồi ẩn hoặc xóa; variant_form cho đặt TrangThai=0. Chưa kiểm số quy cách đang bán còn lại hay tự ẩn sản phẩm cha.
+Căn cứ: admin/variant_delete.php:21–45; admin/variant_form.php:40–110
+Hướng xử lý đề nghị: Chặn ẩn/xóa quy cách đang bán cuối, hoặc tự ẩn sản phẩm cha và cập nhật mô tả theo quyết định nghiệp vụ.
+
+C04 — Giá đổi ở lúc POST chưa có bước xác nhận lại
+Luận văn: UC04 Đặt hàng COD và khuyến mãi, Bảng 3-18 nhánh 3a: Giá/tồn thay đổi thì cập nhật và yêu cầu xác nhận lại.
+Thực tế source: Checkout kiểm tồn, tính giá và ưu đãi hiện hành, rồi ghi đơn/commit. Không so báo giá cũ đã xác nhận với giá mới hoặc đưa ra bước xác nhận lại giá thay đổi. Tồn thiếu có báo lỗi; khoảng trống là giá thay đổi giữa màn hình và POST.
+Căn cứ: pages/checkout.php:166–213,230–262; pages/checkout.php:312–320
+Hướng xử lý đề nghị: Bổ sung báo giá/so sánh và xác nhận lại, hoặc chỉnh nhánh UC04 nếu quyết định chỉ chốt theo giá máy chủ tại thời điểm đặt.
+
+C05 — Tham chiếu tài liệu lịch sử và số bảng cần chỉnh
+Luận văn: Ba caption tại 3.1.4.11–3.1.4.13 đều mang số Bảng 3-11 bổ sung.
+Thực tế source: docs/AUDIT_LUANVAN.md còn tham chiếu LUANVAN_LapTech_ThietKeManHinh_Figma.docx và nói Word có 10 bảng; đây là ghi chú cho phiên bản Word trước, không áp dụng luận văn 13 bảng mới.
+Căn cứ: docs/AUDIT_LUANVAN.md:1–16; Luận văn đoạn 279,282,285
+Hướng xử lý đề nghị: Đánh số caption duy nhất; ghi rõ audit cũ là lịch sử và bổ sung kết quả đối chiếu hiện tại. Không dùng nó làm bằng chứng mới.
+
+5. PHẦN TÌM KIẾM ĐÃ NÂNG CẤP TRONG LẦN BÀN GIAO NÀY
+Đã thay tìm LIKE nguyên cụm trong index.php bằng chuẩn hóa tiếng Việt,
+tách từ, so khớp Levenshtein và xếp hạng theo số từ khớp. Giữ bộ lọc
+trạng thái/danh mục và cấu trúc bản ghi. Chi tiết và cách kiểm thử nằm
+trong README_NANG_CAP_TIM_KIEM.txt và KET_QUA_KIEM_TRA_TIM_KIEM.json.
+
+Đề nghị cập nhật 2.3.1.2 Quy trình tìm kiếm và UC02 (Bảng 3-16)
+trong Word để mô tả chính xác hành vi mới. Có thể dùng đoạn sau:
+
+Hệ thống nhận từ khóa và danh mục do khách hàng chọn, kiểm tra tính
+hợp lệ, chuẩn hóa từ khóa và tên sản phẩm về chữ thường không dấu,
+bao gồm chuyển đ/Đ thành d, rồi tách thành các từ khác nhau. Hệ thống
+chỉ xét sản phẩm và danh mục đang hiển thị, trong danh mục đã chọn.
+Mỗi từ khóa được so khớp nguyên từ, khớp một phần hoặc khớp gần đúng
+bằng khoảng cách Levenshtein có ngưỡng 1–2 ký tự tùy độ dài; mã có
+chữ số không áp dụng khớp gần đúng. Những sản phẩm khớp ít nhất một
+từ được hiển thị, ưu tiên sản phẩm khớp nhiều từ nhất, sau đó xét số
+từ khớp chính xác và mức độ sai lệch. Các từ không cần nằm liền nhau
+trong tên. Nếu không có kết quả, hệ thống hiển thị thông báo hiện có
+và cho khách nhập lại từ khóa hoặc chọn lại danh mục. Khi không nhập
+từ khóa, hệ thống giữ cách duyệt và lọc danh mục hiện tại.
+
+Chưa sửa luận văn Word hoặc các quy tắc C03/C04 trong lần nâng cấp
+tìm kiếm này; các khác biệt được công khai để người dùng quyết định
+thống nhất ở bước chỉnh đồ án tiếp theo.
+
+6. GIỚI HẠN XÁC MINH
+Phần tìm kiếm đã có 42 ca kiểm thử/1.500 khẳng định, 36 kiểm tra
+HTTP/PDO/MariaDB và các smoke test có sẵn. Kết quả này không phải
+bằng chứng mọi nhánh nghiệp vụ tài khoản, giỏ, đơn, khuyến mãi và
+đánh giá đều đã được kiểm thử từ đầu đến cuối trên WAMP.
+
+docs/AUDIT_LUANVAN.md là ghi chú lịch sử về bản Word trước, được
+giữ nguyên trong source đầu vào. Dùng bản đối chiếu ngày 30/11/2026
+này khi xem kết quả cho source 73 tệp/13 bảng hiện tại.

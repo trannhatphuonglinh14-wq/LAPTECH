@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đang mở LAPTECH...</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            font-family: Arial, sans-serif;
+            background: #f7f7f8;
+            color: #202124;
+        }
+
+        .notice {
+            width: min(520px, calc(100% - 40px));
+            padding: 28px;
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .notice h1 {
+            margin-top: 0;
+            font-size: 24px;
+        }
+
+        .notice p {
+            line-height: 1.6;
+            color: #5f6368;
+        }
+
+        .notice a {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 12px 18px;
+            border-radius: 10px;
+            background: #d70018;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <main class="notice">
+        <h1>Đang mở website LAPTECH</h1>
+        <p>
+            Project sử dụng PHP và MySQL nên website thật được chạy bằng WampServer.
+            Trang này chỉ giúp nút Go Live trong VS Code chuyển bạn sang WAMP.
+        </p>
+        <a id="open-wamp" href="http://localhost/LapTech_hosting/">
+            Mở website bằng WAMP
+        </a>
+    </main>
+
+    <script>
+        const WAMP_URL = 'http://localhost/LapTech_hosting/';
+        const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+        const isLiveServer = isLocalHost && ['5500', '5501', '5502', '5503'].includes(window.location.port);
+
+        if (isLiveServer) {
+            // Chỉ chuyển từ VS Code Live Server ở máy local sang WAMP.
+            window.location.replace(WAMP_URL);
+        } else {
+            // Trên hosting và trên WAMP, giữ đúng hostname của người truy cập.
+            window.location.replace('./index.php');
+        }
+    </script>
+</body>
+</html>
